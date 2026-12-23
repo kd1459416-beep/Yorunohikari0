@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_palette.dart';
 
 abstract final class AppTheme {
@@ -15,9 +17,15 @@ abstract final class AppTheme {
 
   static ThemeData build(AppPalette p, Brightness brightness) {
     final base = brightness == Brightness.dark ? _darkScheme : _lightScheme;
+    // Web版はCanvasKitが日本語フォントを内蔵していないため、文字化けを防ぐために明示的に指定する
+    final webTextTheme = kIsWeb
+        ? GoogleFonts.notoSansJpTextTheme(ThemeData(brightness: brightness).textTheme)
+        : null;
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      textTheme: webTextTheme,
+      primaryTextTheme: webTextTheme,
       scaffoldBackgroundColor: p.background,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
