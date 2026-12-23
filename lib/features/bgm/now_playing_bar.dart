@@ -1,15 +1,17 @@
+import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import '../../core/theme/app_palette.dart';
 import 'bgm_controller.dart';
 import 'bgm_icon.dart';
 import 'sound_data.dart';
 
-/// 画面下部のプレイヤー。曲が選ばれているときだけ、下からせり上がって表示する。
+/// BGM画面の下に表示する、すりガラス風のミニプレイヤー（Apple Music風）。
+/// 他のタブの操作を邪魔しないよう、この画面の中だけに表示する。
 class NowPlayingBar extends StatelessWidget {
-  const NowPlayingBar({super.key, required this.controller});
+  const NowPlayingBar({super.key, required this.controller, this.onTap});
 
   final BgmController controller;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -23,12 +25,11 @@ class NowPlayingBar extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           child: song == null
               ? const SizedBox(width: double.infinity) // 高さ0 = 非表示
-              : _PlayerCard(
+              : _FloatingPlayer(
                   song: song,
                   isPlaying: controller.isPlaying,
                   onTogglePlay: controller.togglePlayPause,
-                  onPrevious: controller.playPrevious,
-                  onNext: controller.playNext,
+                  onTap: onTap,
                 ),
         );
       },
@@ -36,88 +37,98 @@ class NowPlayingBar extends StatelessWidget {
   }
 }
 
-class _PlayerCard extends StatelessWidget {
-  const _PlayerCard({
+class _FloatingPlayer extends StatelessWidget {
+  const _FloatingPlayer({
     required this.song,
     required this.isPlaying,
     required this.onTogglePlay,
-    required this.onPrevious,
-    required this.onNext,
+    this.onTap,
   });
 
   final SoundItem song;
   final bool isPlaying;
   final VoidCallback onTogglePlay;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final kind = BgmIconKind.of(song.category);
+    final color = kind.color(dark);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Row(
-            children: [
-              BgmIcon(kind: kind, dark: dark, size: 28),
-              const SizedBox(width: 12),
-              // 曲名とカテゴリ。長い曲名は省略記号で切る
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      song.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: p.textPrimary,
-                      ),
-                    ),
-                    Text(
-                      song.category,
-                      style: TextStyle(fontSize: 12, color: p.textSecondary),
-                    ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    color.withValues(alpha: 0.55),
+                    Colors.black.withValues(alpha: 0.45),
                   ],
                 ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
               ),
-              _ControlButton(
-                icon: CupertinoIcons.backward_fill,
-                color: p.textPrimary,
-                size: 22,
-                onTap: onPrevious,
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(13),
+                      color: Colors.white.withValues(alpha: 0.12),
+                    ),
+                    child: Center(child: BgmIcon(kind: kind, dark: true, size: 22)),
+                  ),
+                  const SizedBox(width: 12),
+                  // 曲名とカテゴリ。長い曲名は省略記号で切る
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          song.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          song.category,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.white.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _ControlButton(
+                    icon: isPlaying
+                        ? CupertinoIcons.pause_fill
+                        : CupertinoIcons.play_fill,
+                    onTap: onTogglePlay,
+                  ),
+                ],
               ),
-              // 再生/一時停止のアイコンは、ふわっと入れ替える
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 150),
-                child: _ControlButton(
-                  key: ValueKey(isPlaying),
-                  icon: isPlaying
-                      ? CupertinoIcons.pause_fill
-                      : CupertinoIcons.play_fill,
-                  color: p.accent,
-                  size: 30,
-                  onTap: onTogglePlay,
-                ),
-              ),
-              _ControlButton(
-                icon: CupertinoIcons.forward_fill,
-                color: p.textPrimary,
-                size: 22,
-                onTap: onNext,
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -125,29 +136,25 @@ class _PlayerCard extends StatelessWidget {
   }
 }
 
-/// 押しやすい 44pt 四方のアイコンボタン
+/// 押しやすい円形の再生/一時停止ボタン
 class _ControlButton extends StatelessWidget {
-  const _ControlButton({
-    super.key,
-    required this.icon,
-    required this.color,
-    required this.size,
-    required this.onTap,
-  });
+  const _ControlButton({required this.icon, required this.onTap});
 
   final IconData icon;
-  final Color color;
-  final double size;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: SizedBox.square(
-        dimension: 44,
-        child: Icon(icon, size: size, color: color),
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: 0.18),
+        ),
+        child: Icon(icon, size: 22, color: Colors.white),
       ),
     );
   }

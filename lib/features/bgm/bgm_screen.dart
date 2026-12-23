@@ -8,6 +8,7 @@ import 'sound_tile.dart';
 import 'sound_data.dart';
 
 /// BGMタブ。上から「見出し + タイマー」「曲の一覧」「プレイヤー」。
+/// 他のタブを邪魔しないよう、ミニプレイヤーはこの画面の中だけに表示する。
 class BgmScreen extends StatelessWidget {
   const BgmScreen({super.key, required this.controller});
 
@@ -57,20 +58,12 @@ class _BgmHeader extends StatelessWidget {
   }
 }
 
-/// カテゴリごとにまとめた曲の一覧
+/// 曲の一覧。カテゴリ名は各行のサブタイトルに表示されるため、
+/// 見出しで区切らず1枚のリストとして詰めて表示する。
 class _SoundList extends StatelessWidget {
   const _SoundList({required this.controller});
 
   final BgmController controller;
-
-  /// カテゴリ名 → その曲たち（読み込み順を保つ）
-  Map<String, List<SoundItem>> _groupByCategory(List<SoundItem> sounds) {
-    final grouped = <String, List<SoundItem>>{};
-    for (final sound in sounds) {
-      grouped.putIfAbsent(sound.category, () => []).add(sound);
-    }
-    return grouped;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +84,7 @@ class _SoundList extends StatelessWidget {
           return const Center(child: CupertinoActivityIndicator());
         }
 
-        final grouped = _groupByCategory(snapshot.data!);
+        final sounds = snapshot.data!;
 
         // 再生状態が変わったときだけ、一覧を作り直す
         return ListenableBuilder(
@@ -99,18 +92,16 @@ class _SoundList extends StatelessWidget {
           builder: (context, _) => ListView(
             padding: const EdgeInsets.only(bottom: 12),
             children: [
-              for (final MapEntry(:key, :value) in grouped.entries)
-                InsetSection(
-                  header: key,
-                  children: [
-                    for (final sound in value)
-                      SoundTile(
-                        item: sound,
-                        isPlaying: controller.isPlayingItem(sound),
-                        onTap: () => controller.toggle(sound),
-                      ),
-                  ],
-                ),
+              InsetSection(
+                children: [
+                  for (final sound in sounds)
+                    SoundTile(
+                      item: sound,
+                      isPlaying: controller.isPlayingItem(sound),
+                      onTap: () => controller.toggle(sound),
+                    ),
+                ],
+              ),
             ],
           ),
         );
