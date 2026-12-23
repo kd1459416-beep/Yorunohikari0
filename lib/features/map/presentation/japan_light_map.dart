@@ -40,11 +40,27 @@ class _JapanLightMapState extends State<JapanLightMap> {
       child: FlutterMap(
         options: _options,
         children: [
-          TileLayer(
-            urlTemplate: dark
-                ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
-                : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.yorunohikari.app',
+          // ライト/ダークでタイル提供元が別々のため、urlTemplate
+          // を切り替えると再読み込みでカクつく。両方を常駐させて
+          // 不透明度だけをクロスフェードさせ、テーマ切替と足並みを揃える
+          AnimatedOpacity(
+            opacity: dark ? 0 : 1,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeInOut,
+            child: TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.yorunohikari.app',
+            ),
+          ),
+          AnimatedOpacity(
+            opacity: dark ? 1 : 0,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeInOut,
+            child: TileLayer(
+              urlTemplate:
+                  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+              userAgentPackageName: 'com.yorunohikari.app',
+            ),
           ),
           MarkerLayer(markers: widget.markers),
           MarkerLayer(markers: widget.overlayMarkers), // 吹き出しは最前面

@@ -6,6 +6,9 @@ import '../../../core/widgets/confirm_dialog.dart';
 import '../care_session_controller.dart';
 import 'nursing_detail_sheet.dart';
 
+/// 「終了」ボタンの色。開始中の授乳/寝かしつけの色とは独立した、終了を示す赤
+const _finishColor = Color(0xFFE5736E);
+
 class CareControls extends StatelessWidget {
   const CareControls({super.key, required this.session});
 
@@ -74,10 +77,17 @@ class CareControls extends StatelessWidget {
                               horizontal: 18,
                               vertical: 10,
                             ),
+                            // ライトモードで真っ白だと見えなくなるため、
+                            // ダーク/ライトで自動的に切り替わるインクカラーにする
+                            foregroundColor: p.textPrimary,
                             onPressed: () => _cancel(context),
-                            child: const Text('取消'),
+                            child: Text(
+                              '取消',
+                              style: TextStyle(color: p.textPrimary),
+                            ),
                           ),
                           CupertinoButton.filled(
+                            color: _finishColor,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 26,
                               vertical: 12,
@@ -136,8 +146,13 @@ class _StartButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
     return CupertinoButton.tinted(
       color: color,
+      // 指定しないと、ボタンごとの色(授乳=金/寝かしつけ=紫)ではなく
+      // テーマの primaryColor が文字色になり、両方とも同じくすんだ色で
+      // 見えてしまうため、文字は共通のインクカラーで明示的に揃える
+      foregroundColor: p.textPrimary,
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       onPressed: onPressed,
       child: Row(
@@ -147,7 +162,11 @@ class _StartButton extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             label,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: p.textPrimary,
+            ),
           ),
         ],
       ),
