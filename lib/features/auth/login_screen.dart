@@ -1,7 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/widgets/labeled_segmented.dart';
 
@@ -43,6 +45,11 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted && e.code != GoogleSignInExceptionCode.canceled) {
         setState(() => _error = 'Googleログインに失敗しました');
       }
+    } on SignInWithAppleAuthorizationException catch (e) {
+      // キャンセルはエラー表示しない
+      if (mounted && e.code != AuthorizationErrorCode.canceled) {
+        setState(() => _error = 'Appleログインに失敗しました');
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -73,6 +80,20 @@ class _LoginScreenState extends State<LoginScreen> {
     final account = await GoogleSignIn.instance.authenticate();
     final credential = GoogleAuthProvider.credential(
       idToken: account.authentication.idToken,
+    );
+    await FirebaseAuth.instance.signInWithCredential(credential);
+  });
+
+  Future<void> _signInWithApple() => _run(() async {
+    final appleCredential = await SignInWithApple.getAppleIDCredential(
+      scopes: [
+        AppleIDAuthorizationScopes.email,
+        AppleIDAuthorizationScopes.fullName,
+      ],
+    );
+    final credential = OAuthProvider('apple.com').credential(
+      idToken: appleCredential.identityToken,
+      accessToken: appleCredential.authorizationCode,
     );
     await FirebaseAuth.instance.signInWithCredential(credential);
   });
@@ -190,6 +211,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
+                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: CupertinoButton(
+                        color: p.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        onPressed: _loading ? null : _signInWithApple,
+                        child: Text(
+                          'Appleでサインイン',
+                          style: TextStyle(
+                            color: p.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   CupertinoButton(
                     onPressed: _loading ? null : _signInAnonymously,
