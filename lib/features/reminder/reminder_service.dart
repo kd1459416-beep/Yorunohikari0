@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,8 +70,13 @@ class NotificationService {
   bool _isInitialized = false;
 
   /// アプリの起動時に1度だけ呼ぶ。許可のダイアログは、ここでは出さない
+  /// Web版はローカル通知プラグインが未対応のため、お知らせ機能ごと無効にする
   Future<void> init() async {
     if (_isInitialized) return;
+    if (kIsWeb) {
+      _isInitialized = true;
+      return;
+    }
     tz_data.initializeTimeZones();
     await _plugin.initialize(
       settings: const InitializationSettings(
@@ -88,6 +94,7 @@ class NotificationService {
   /// 通知の許可を求める（お知らせをオンにしたときに呼ぶ）。許可されたら true
   Future<bool> requestPermission() async {
     await init();
+    if (kIsWeb) return false;
     final ios = _plugin
         .resolvePlatformSpecificImplementation<
           IOSFlutterLocalNotificationsPlugin
@@ -116,6 +123,7 @@ class NotificationService {
     required String body,
   }) async {
     await init();
+    if (kIsWeb) return;
     await _plugin.cancelAll();
     await _plugin.zonedSchedule(
       id: _nursingReminderId,
@@ -137,6 +145,7 @@ class NotificationService {
 
   Future<void> cancelNursingReminder() async {
     await init();
+    if (kIsWeb) return;
     await _plugin.cancelAll();
   }
 }
