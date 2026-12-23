@@ -1,10 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/inset_section.dart';
 import '../../../core/widgets/labeled_segmented.dart';
+import '../data/account_deletion_service.dart';
 import '../data/user_repository.dart';
 import 'credits_screen.dart';
 import 'profile_edit_screen.dart';
@@ -24,7 +27,9 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _users = UserRepository();
+  final _accountDeletion = AccountDeletionService();
   late Future<Map<String, dynamic>> _profile = _users.load();
+  bool _deletingAccount = false;
 
   Future<void> _openProfile() async {
     await _push(context, const ProfileEditScreen());
@@ -44,49 +49,194 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('マイページ')),
-      body: ListView(
-        padding: const EdgeInsets.only(top: 8, bottom: 24),
-        children: [
-          InsetSection(
-            children: [
-              FutureBuilder<Map<String, dynamic>>(
-                future: _profile,
-                builder: (_, snap) => InsetTile(
-                  title: 'プロフィール',
-                  value: _summary(snap.data),
-                  onTap: _openProfile,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(32, 8, 8, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'マイページ',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w600,
+                    color: p.textPrimary,
+                  ),
                 ),
               ),
-              InsetTile(
-                title: '地域',
-                onTap: () => _push(context, const RegionScreen()),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(top: 8, bottom: 24),
+                children: [
+                  InsetSection(
+                    children: [
+                      FutureBuilder<Map<String, dynamic>>(
+                        future: _profile,
+                        builder: (_, snap) => InsetTile(
+                          title: 'プロフィール',
+                          value: _summary(snap.data),
+                          onTap: _openProfile,
+                        ),
+                      ),
+                      InsetTile(
+                        title: '地域',
+                        onTap: () => _push(context, const RegionScreen()),
+                      ),
+                    ],
+                  ),
+                  const InsetSection(
+                    header: '外観',
+                    children: [AppearanceTile(), ToneTile()],
+                  ),
+                  const InsetSection(
+                    header: '通知',
+                    children: [ReminderSettingsTile()],
+                  ),
+                  const SupportSection(),
+                  InsetSection(
+                    children: [
+                      InsetTile(
+                        title: 'クレジット表記',
+                        onTap: () => _push(context, const CreditsScreen()),
+                      ),
+                    ],
+                  ),
+                  InsetSection(
+                    children: [
+                      InsetTile(
+                        title: 'ログアウト',
+                        destructive: true,
+                        onTap: FirebaseAuth.instance.signOut,
+                      ),
+                      InsetTile(
+                        title: 'アカウントを削除',
+                        destructive: true,
+                        trailing: _deletingAccount
+                            ? const CupertinoActivityIndicator()
+                            : null,
+                        onTap: _deletingAccount
+                            ? null
+                            : () => _deleteAccount(context),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteAccount(BuildContext context) async {
+    final confirmed = await confirmDialog(
+      context,
+      message:
+          'アカウントを削除すると、プロフィール・育児記録・AI対話の履歴・広場への投稿が'
+          'すべて削除され、元に戻せません。本当に削除しますか？',
+      destructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+
+    setState(() => _deletingAccount = true);
+    try {
+      await _runDeletion(context);
+    } finally {
+      if (mounted) setState(() => _deletingAccount = false);
+    }
+  }
+
+  Future<void> _runDeletion(BuildContext context) async {
+    try {
+      await _accountDeletion.deleteAccount();
+      // 成功するとAuthGateがサインアウト状態を検知して、自動でログイン画面に切り替わる
+    } on ReauthenticationRequiredException catch (e) {
+      if (!context.mounted) return;
+      final reauthenticated = await _reauthenticate(context, e.providerId);
+      if (reauthenticated && context.mounted) {
+        await _accountDeletion.deleteAccount();
+      }
+    } catch (e) {
+      debugPrint('アカウント削除エラー: $e');
+      if (context.mounted) {
+        await _notice(context, '削除できませんでした。電波の良い場所でもう一度お試しください。');
+      }
+    }
+  }
+
+  Future<bool> _reauthenticate(BuildContext context, String providerId) async {
+    try {
+      if (providerId == 'google.com') {
+        await _accountDeletion.reauthenticateWithGoogle();
+        return true;
+      }
+      if (providerId == 'password') {
+        final password = await _askPassword(context);
+        if (password == null || password.isEmpty) return false;
+        await _accountDeletion.reauthenticateWithPassword(password);
+        return true;
+      }
+      if (context.mounted) {
+        await _notice(context, 'セキュリティのため、一度ログアウトしてから再度ログインし、もう一度お試しください。');
+      }
+      return false;
+    } on GoogleSignInException catch (e) {
+      if (e.code != GoogleSignInExceptionCode.canceled && context.mounted) {
+        await _notice(context, 'Googleへの再ログインに失敗しました。');
+      }
+      return false;
+    } catch (e) {
+      debugPrint('再ログインエラー: $e');
+      if (context.mounted) await _notice(context, '再ログインできませんでした。');
+      return false;
+    }
+  }
+
+  Future<String?> _askPassword(BuildContext context) {
+    final controller = TextEditingController();
+    return showCupertinoDialog<String>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: const Text('パスワードの確認'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: CupertinoTextField(
+            controller: controller,
+            obscureText: true,
+            autofocus: true,
+            placeholder: 'パスワード',
           ),
-          const InsetSection(
-            header: '外観',
-            children: [AppearanceTile(), ToneTile()],
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('キャンセル'),
           ),
-          const InsetSection(header: '通知', children: [ReminderSettingsTile()]),
-          const SupportSection(),
-          InsetSection(
-            children: [
-              InsetTile(
-                title: 'クレジット表記',
-                onTap: () => _push(context, const CreditsScreen()),
-              ),
-            ],
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(ctx).pop(controller.text),
+            child: const Text('確認'),
           ),
-          InsetSection(
-            children: [
-              InsetTile(
-                title: 'ログアウト',
-                destructive: true,
-                onTap: FirebaseAuth.instance.signOut,
-              ),
-            ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _notice(BuildContext context, String message) {
+    return showCupertinoDialog<void>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        content: Padding(padding: const EdgeInsets.only(top: 8), child: Text(message)),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('閉じる'),
           ),
         ],
       ),

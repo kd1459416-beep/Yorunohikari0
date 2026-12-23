@@ -75,7 +75,8 @@ flutter:
 
   assets:
     - assets/bgm/  # BGMファイルを格納するフォルダを指定
-    - assets/json/sounds.json  
+    - assets/json/sounds.json
+    - legal/
     - .env
 
   # To add assets to your application, add an assets section, like this:
