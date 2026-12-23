@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart';
 
 abstract final class AppLinks {
-  /// お問い合わせの宛先メールアドレス（要変更）
+  /// お問い合わせの宛先メールアドレス（利用規約などに表示。要変更）
   static const contactEmail = 'support@example.com';
 
-  /// 利用規約のページURL（要変更）
-  static const termsUrl = 'https://example.com/terms';
+  /// お問い合わせフォーム（Googleフォーム）のURL
+  static const contactFormUrl =
+      'https://docs.google.com/forms/d/e/1FAIpQLSdtkvHHG-fuLwNr0gqsr-N9oq46DY2f03rgqVsxOOK2vjq02A/viewform';
 
   /// App Store の数字のID（公開後に入れる。例: '1234567890'）
   static const appStoreId = '';

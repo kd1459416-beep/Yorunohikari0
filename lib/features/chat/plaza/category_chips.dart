@@ -5,7 +5,7 @@ import 'post.dart';
 /// カテゴリごとの色
 extension PostCategoryColor on PostCategory {
   Color color(AppPalette p) => switch (this) {
-    PostCategory.nursing => p.nursing,
+    PostCategory.nursing => p.accent,
     PostCategory.sleeping => p.sleeping,
     PostCategory.chatting => const Color(0xFFF2A65A),
     PostCategory.weaning => const Color(0xFF5FBF8F),

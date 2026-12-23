@@ -1,0 +1,4 @@
+storePassword=ここにキーストアのパスワード
+keyPassword=ここにキーのパスワード（storePasswordと同じでも可）
+keyAlias=upload
+storeFile=/Users/あなたのユーザー名/yorunohikari-upload-key.jks

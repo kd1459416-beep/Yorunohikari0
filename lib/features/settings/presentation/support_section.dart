@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_links.dart';
 import '../../../core/widgets/inset_section.dart';
+import 'legal_document_screen.dart';
 import 'news_screen.dart';
 
 class SupportSection extends StatelessWidget {
@@ -23,7 +23,22 @@ class SupportSection extends StatelessWidget {
         InsetTile(title: 'お問い合わせ', onTap: () => _contact(context)),
         InsetTile(title: 'アプリをレビューする', onTap: () => _review(context)),
         InsetTile(title: 'アプリを共有する', onTap: _share),
-        InsetTile(title: '利用規約', onTap: () => _terms(context)),
+        InsetTile(
+          title: '利用規約',
+          onTap: () => _openLegalDocument(
+            context,
+            title: '利用規約',
+            assetPath: 'legal/terms_of_service.md',
+          ),
+        ),
+        InsetTile(
+          title: 'プライバシーポリシー',
+          onTap: () => _openLegalDocument(
+            context,
+            title: 'プライバシーポリシー',
+            assetPath: 'legal/privacy_policy.md',
+          ),
+        ),
       ],
     );
   }
@@ -65,31 +80,14 @@ Future<void> _notice(
   );
 }
 
-// メールの件名・本文は、空白を「+」ではなく「%20」にする必要がある
-String _query(Map<String, String> p) => p.entries
-    .map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
-    .join('&');
-
 Future<void> _contact(BuildContext context) async {
-  final uri = Uri(
-    scheme: 'mailto',
-    path: AppLinks.contactEmail,
-    query: _query({'subject': 'ヨルノヒカリ お問い合わせ', 'body': 'ご用件をご記入ください。\n\n'}),
-  );
+  if (AppLinks.contactFormUrl.isEmpty) {
+    await _notice(context, 'お問い合わせフォームが未設定です。');
+    return;
+  }
+  final uri = Uri.parse(AppLinks.contactFormUrl);
   if (await _open(uri) || !context.mounted) return;
-
-  // メールアプリがない場合（シミュレーターなど）は、宛先を見せてコピーできるようにする
-  await _notice(
-    context,
-    'メールアプリを開けませんでした。次のアドレスへご連絡ください。\n\n${AppLinks.contactEmail}',
-    extra: [
-      CupertinoDialogAction(
-        onPressed: () =>
-            Clipboard.setData(const ClipboardData(text: AppLinks.contactEmail)),
-        child: const Text('アドレスをコピー'),
-      ),
-    ],
-  );
+  await _notice(context, 'お問い合わせフォームを開けませんでした。');
 }
 
 Future<void> _review(BuildContext context) async {
@@ -105,11 +103,14 @@ Future<void> _share() => SharePlus.instance.share(
   ShareParams(text: AppLinks.shareText, subject: 'ヨルノヒカリ'),
 );
 
-Future<void> _terms(BuildContext context) async {
-  // アプリ内でWebページを開く（iOSでは Safari のシートが出る）
-  final ok = await _open(
-    Uri.parse(AppLinks.termsUrl),
-    mode: LaunchMode.inAppBrowserView,
+void _openLegalDocument(
+  BuildContext context, {
+  required String title,
+  required String assetPath,
+}) {
+  Navigator.of(context).push(
+    CupertinoPageRoute<void>(
+      builder: (_) => LegalDocumentScreen(title: title, assetPath: assetPath),
+    ),
   );
-  if (!ok && context.mounted) await _notice(context, '利用規約のページを開けませんでした。');
 }

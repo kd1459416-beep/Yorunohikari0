@@ -29,40 +29,79 @@ class SoundTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            // 再生中は、少し大きく・背景も濃くなる
-            AnimatedScale(
-              scale: isPlaying ? 1.08 : 1,
+            // アートワーク風の角丸スクエア。再生中は少し濃くなる
+            AnimatedContainer(
               duration: const Duration(milliseconds: 150),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.withValues(alpha: isPlaying ? 0.32 : 0.16),
-                ),
-                child: Center(
-                  child: Center(
-                    child: BgmIcon(kind: kind, dark: dark),
-                  ),
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    color.withValues(alpha: isPlaying ? 0.55 : 0.28),
+                    color.withValues(alpha: isPlaying ? 0.28 : 0.12),
+                  ],
                 ),
               ),
+              child: Center(child: BgmIcon(kind: kind, dark: dark, size: 24)),
             ),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
-                item.title,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: isPlaying ? FontWeight.w600 : FontWeight.w400,
-                  color: p.textPrimary,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: isPlaying ? FontWeight.w700 : FontWeight.w600,
+                      color: p.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.graphic_eq_rounded,
+                        size: 13,
+                        color: isPlaying ? p.accent : p.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          item.category,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: isPlaying ? p.accent : p.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            Icon(
-              isPlaying ? Icons.volume_up_rounded : Icons.play_arrow_rounded,
-              size: 22,
-              color: isPlaying ? p.accent : p.textSecondary,
+            const SizedBox(width: 8),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isPlaying ? p.accent : Colors.transparent,
+              ),
+              child: Icon(
+                isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                size: 20,
+                color: isPlaying ? Colors.black87 : p.textSecondary,
+              ),
             ),
           ],
         ),

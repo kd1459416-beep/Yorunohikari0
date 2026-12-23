@@ -10,7 +10,7 @@ enum BgmIconKind {
   hospital(
     Icons.local_hospital_rounded,
     Color.fromARGB(255, 226, 125, 122),
-    Color.fromARGB(255, 240, 234, 234),
+    Color.fromARGB(255, 184, 36, 28),
   ), // オルゴール2 = 病院・歯医者
   night(
     Icons.hotel_rounded,

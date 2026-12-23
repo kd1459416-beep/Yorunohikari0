@@ -34,23 +34,28 @@ class AppPalette extends ThemeExtension<AppPalette> {
   );
 
   /// ライト。[warmth] 0 = やわらかい白 〜 1 = 濃いクリーム（純白は使わない）
+  ///
+  /// 以前はグレーがかったベージュで「くすんで見える」指摘があったため、
+  /// 彩度を保ったまま明るさを上げている。[nursing]
+  /// はダークモードの黄色（シャンパンゴールド）に対応する、ライトモードの色。
+  /// コントラスト比より「茶色に見えない、はっきりした黄〜オレンジ」を優先している。
   factory AppPalette.light({double warmth = 0.5}) => AppPalette(
     background: Color.lerp(
-      const Color.fromARGB(255, 220, 217, 211),
-      const Color.fromARGB(255, 212, 198, 166),
+      const Color.fromARGB(255, 242, 236, 226),
+      const Color.fromARGB(255, 236, 217, 176),
       warmth,
     )!,
     surface: Color.lerp(
-      const Color(0xFFF9F7F2),
-      const Color.fromARGB(255, 244, 232, 204),
+      const Color(0xFFFFFFFF),
+      const Color.fromARGB(255, 251, 240, 214),
       warmth,
     )!,
     hairline: const Color(0x1F3A2E1A),
     textPrimary: const Color(0xFF2B2620), // 黒ではなく暖かい焦げ茶
     textSecondary: const Color(0x992B2620),
-    nursing: const Color(0xFFB98A00), // クリーム地で読める深めのゴールド
+    nursing: const Color(0xFFE0920A), // 鮮やかな黄〜オレンジ
     sleeping: const Color(0xFF6D5BD0),
-    glow: const Color(0xFF0EA5E9),
+    glow: const Color(0xFF096E9B), // 明るいクリーム地でも読めるよう、濃いめのシアン
   );
 
   final Color background, surface, hairline;

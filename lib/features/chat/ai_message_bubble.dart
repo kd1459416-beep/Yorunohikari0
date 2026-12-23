@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/utils/time_format.dart';
 
-/// AI相談の吹き出し。自分は右・金色、AIは左・面の色。
+/// AI対話の吹き出し。自分は右・金色、AIは左・面の色。
 class AiMessageBubble extends StatelessWidget {
   const AiMessageBubble({
     super.key,
