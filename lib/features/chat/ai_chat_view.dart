@@ -5,7 +5,7 @@ import 'ai_chat_repository.dart';
 import 'ai_message_bubble.dart';
 import 'gemini_service.dart';
 
-/// AI相談。広場とは違い、1対1の会話（チャット）形式。
+/// AI対話。広場とは違い、1対1の会話（チャット）形式。
 class AiChatView extends StatefulWidget {
   const AiChatView({super.key});
 
@@ -46,7 +46,7 @@ class _AiChatViewState extends State<AiChatView> {
       final reply = _repository.addAiPlaceholder();
       await _streamAnswer(reply, question, history);
     } catch (e) {
-      debugPrint('AI相談の送信エラー: $e');
+      debugPrint('AI対話の送信エラー: $e');
       if (mounted) _showError();
     } finally {
       if (mounted) setState(() => _isAnswering = false);
@@ -127,7 +127,7 @@ class _AiChatViewState extends State<AiChatView> {
             stream: _messages,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                debugPrint('AI相談の取得エラー: ${snapshot.error}');
+                debugPrint('AI対話の取得エラー: ${snapshot.error}');
                 return Center(
                   child: Text(
                     '読み込めませんでした',
@@ -145,7 +145,7 @@ class _AiChatViewState extends State<AiChatView> {
                   children: const [
                     AiMessageBubble(
                       name: 'AI',
-                      text: 'こんばんは。気になることを書いてください。',
+                      text: 'こんばんは。気になることでも、他愛もないことでも、話しかけてください。',
                       time: null,
                       isMine: false,
                     ),
@@ -176,7 +176,7 @@ class _AiChatViewState extends State<AiChatView> {
         ),
         MessageInputBar(
           controller: _input,
-          hint: 'AIに相談する',
+          hint: 'AIと話す',
           busy: _isAnswering,
           onSend: _send,
         ),

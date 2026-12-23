@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'gemini_service.dart';
 
-/// AI相談の1メッセージ
+/// AI対話の1メッセージ
 class AiMessage {
   const AiMessage({
     required this.text,
@@ -47,7 +47,7 @@ class AiReply {
       AiChatRepository._save(_ref.update({'text': message, 'error': true}));
 }
 
-/// AI相談の保存・読み込みだけを担当する（ユーザーごとに分離: users/{uid}/ai_chats）。
+/// AI対話の保存・読み込みだけを担当する（ユーザーごとに分離: users/{uid}/ai_chats）。
 class AiChatRepository {
   AiChatRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
     : _db = firestore ?? FirebaseFirestore.instance,
@@ -70,7 +70,7 @@ class AiChatRepository {
 
   /// 書き込みの完了は待たない（電波が弱くても、画面はすぐ動く）。失敗はログに残す
   static void _save(Future<void> write) {
-    write.catchError((Object e) => debugPrint('AI相談の保存エラー: $e'));
+    write.catchError((Object e) => debugPrint('AI対話の保存エラー: $e'));
   }
 
   Stream<List<AiMessage>> watch() =>
