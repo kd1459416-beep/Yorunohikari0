@@ -8,7 +8,7 @@ class CreditsScreen extends StatelessWidget {
     '音源・効果音': ['OtoLogic', 'VSQ plus+', '効果音ラボ', 'FREE BGM'],
     '地図': [
       '© OpenStreetMap contributors',
-      'Tiles © Esri — Source: Esri, DeLorme, NAVTEQ',
+      '© CARTO',
     ],
     'AI': ['Gemini API'],
   };
