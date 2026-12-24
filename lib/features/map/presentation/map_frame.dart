@@ -33,7 +33,7 @@ abstract final class MapFrameStyle {
   /// 授乳時の光の色（あたたかい黄色・ゴールド）
   static Color nursing(bool dark) => dark
       ? const Color.fromARGB(255, 248, 223, 143)
-      : const Color.fromARGB(255, 234, 212, 161);
+      : const Color.fromARGB(255, 255, 199, 0);
 
   /// 寝かしつけ時の光の色（静かな青紫色）
   static Color sleeping(bool dark) => dark

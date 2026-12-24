@@ -19,10 +19,10 @@ abstract final class PresenceColors {
     _Stop(105, Color(0xFF5B5FC7)), // 90分〜: 深い青（以降ずっと同じ）
   ];
   static const _nursingLight = [
-    _Stop(0, Color(0xFFD9A400)),
-    _Stop(30, Color(0xFFD9A400)),
-    _Stop(60, Color(0xFFE08A00)),
-    _Stop(90, Color(0xFFD25A1E)),
+    _Stop(0, Color(0xFFFFC700)), //  0〜30分: 鮮やかな黄色
+    _Stop(30, Color(0xFFFFC700)),
+    _Stop(60, Color(0xFFFFA726)), // 30〜90分: 黄〜オレンジ
+    _Stop(90, Color(0xFFE8803A)), //          → ディープオレンジ
     _Stop(105, Color(0xFF4B4FB3)),
   ];
 

@@ -263,7 +263,7 @@ class AppearanceTile extends StatelessWidget {
 }
 
 /// 選んでいるモードの色味を調整する
-///  ライト: やわらかい白 ←→ クリーム
+///  ライト: 真っ白 ←→ クリーム
 ///  ダーク: 青み ←→ 漆黒
 class ToneTile extends StatelessWidget {
   const ToneTile({super.key});
@@ -317,7 +317,7 @@ class ToneTile extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(isLight ? 'やわらかい白' : '青み', style: caption),
+                  Text(isLight ? '真っ白' : '青み', style: caption),
                   Text(isLight ? 'クリーム' : '漆黒', style: caption),
                 ],
               ),

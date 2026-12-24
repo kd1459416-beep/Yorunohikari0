@@ -33,7 +33,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     glow: const Color(0xFF7DD3FC), // シアンの微光
   );
 
-  /// ライト。[warmth] 0 = やわらかい白 〜 1 = 濃いクリーム（純白は使わない）
+  /// ライト。[warmth] 0 = 真っ白 〜 1 = 濃いクリーム
   ///
   /// 以前はグレーがかったベージュで「くすんで見える」指摘があったため、
   /// 彩度を保ったまま明るさを上げている。[nursing]
@@ -41,7 +41,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// コントラスト比より「茶色に見えない、はっきりした黄〜オレンジ」を優先している。
   factory AppPalette.light({double warmth = 0.5}) => AppPalette(
     background: Color.lerp(
-      const Color.fromARGB(255, 242, 236, 226),
+      const Color.fromARGB(255, 255, 255, 255),
       const Color.fromARGB(255, 236, 217, 176),
       warmth,
     )!,
