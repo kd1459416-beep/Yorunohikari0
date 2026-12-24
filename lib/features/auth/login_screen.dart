@@ -166,6 +166,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscure: true,
                     hints: const [AutofillHints.password],
                   ),
+                  if (_mode == _AuthMode.signUp) ...[
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '6文字以上で入力してください',
+                        style: TextStyle(fontSize: 12, color: p.textSecondary),
+                      ),
+                    ),
+                  ],
                   if (_error != null) ...[
                     const SizedBox(height: 12),
                     Text(
