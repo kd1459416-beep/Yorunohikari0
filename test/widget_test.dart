@@ -1,45 +1,28 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:yorunohikari/main.dart';
+import 'package:yorunohikari/core/theme/app_palette.dart';
+import 'package:yorunohikari/features/auth/login_screen.dart';
+
+Widget _wrap(Widget child) =>
+    MaterialApp(theme: ThemeData(extensions: [AppPalette.dark()]), home: child);
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const YorunohikariApp());
+  testWidgets('ログイン画面に主要な要素が表示される', (tester) async {
+    await tester.pumpWidget(_wrap(const LoginScreen()));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('ヨルノヒカリ'), findsOneWidget);
+    expect(find.text('ログイン'), findsWidgets);
+    expect(find.text('Googleでログイン'), findsOneWidget);
+    expect(find.text('登録せずに試す'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('新規登録に切り替えるとボタンの表示が変わる', (tester) async {
+    await tester.pumpWidget(_wrap(const LoginScreen()));
+
+    await tester.tap(find.text('新規登録'));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('登録する'), findsOneWidget);
   });
-}
-
-class YorunohikariApp extends StatelessWidget {
-  const YorunohikariApp({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Yorunohikari',
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Yorunohikari')),
-        body: const Center(child: Text('Hello, World!')),
-      ),
-    );
-  }
 }
