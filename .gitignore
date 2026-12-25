@@ -49,3 +49,4 @@ demo.mp5
 .env
 .vercel
 .env*
+carto.env

@@ -11,7 +11,12 @@ import 'features/reminder/reminder_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await dotenv.load();
+  // .envはWeb版のHostingから除外しているため、CARTO用キーだけは
+  // 別ファイル（carto.env、Web版にも同梱）から読み込んでマージする
+  await dotenv.load(
+    overrideWithFiles: ['carto.env'],
+    isOptional: true,
+  );
   // iOS/macOSはGIDClientIDが必要（Androidはパッケージ名とSHA-1で識別するため無視される）
   await GoogleSignIn.instance.initialize(
     clientId:
